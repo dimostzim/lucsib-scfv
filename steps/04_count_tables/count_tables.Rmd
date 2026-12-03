@@ -353,6 +353,41 @@ ggsave(filename = "r_output/cooccurence/Cooccurence_faceted_numbers.png",
 
 ```
 
+```{r jaccard-dissimilarity}
+
+presence_mat <- as.matrix(VH_VL[, sample_cols] > 0)
+shared_counts <- crossprod(presence_mat)
+distinct_counts <- colSums(presence_mat)
+union_counts <- outer(distinct_counts, distinct_counts, "+") - shared_counts
+stopifnot(all(union_counts > 0))
+jaccard_dissimilarity <- 1 - shared_counts / union_counts
+write.csv(jaccard_dissimilarity,
+          "r_output/tables/Jaccard_dissimilarity_VH_VL.csv")
+
+jaccard_plot <- pheatmap(
+  jaccard_dissimilarity,
+  color = colorRampPalette(c("white", "red"))(100),
+  breaks = seq(0, 1, length.out = 101),
+  border_color = "grey70",
+  cluster_rows = FALSE,
+  cluster_cols = FALSE,
+  display_numbers = TRUE,
+  number_format = "%.3f",
+  number_color = "black",
+  fontsize = 10,
+  fontsize_number = 10,
+  angle_col = "0",
+  legend_breaks = c(0, 0.25, 0.5, 0.75, 1),
+  legend_labels = c("0 (identical)", "0.25", "0.5", "0.75", "1 (no overlap)"),
+  silent = TRUE
+)
+ggsave("r_output/cooccurence/Jaccard_dissimilarity_VH_VL.svg",
+       plot = jaccard_plot$gtable, width = 12, height = 8, bg = "white")
+ggsave("r_output/cooccurence/Jaccard_dissimilarity_VH_VL.png",
+       plot = jaccard_plot$gtable, width = 12, height = 8, dpi = 300, bg = "white")
+
+```
+
 Samples clustered by the log number of VH & VL scFvs they share (written to PDF only).
 
 
