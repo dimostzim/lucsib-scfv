@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""UpSet plot of the heavy and light CDR3 pairs shared between barcodes 07-12 (figure 4)."""
+"""UpSet plot of the heavy and light CDR3 pairs shared between barcodes (figure 4: barcodes 07-12)."""
 
 import argparse
 from pathlib import Path
@@ -115,6 +115,9 @@ def main() -> None:
     p.add_argument("--cdr3-csv", type=Path, required=True)
     p.add_argument("--samples-csv", type=Path, required=True)
     p.add_argument("--out-dir", type=Path, required=True)
+    p.add_argument("--barcodes", nargs="+", default=BARCODE_COLS)
+    p.add_argument("--title", default="Shared scFv CDR3 pairs across barcodes 07-12")
+    p.add_argument("--out-name", default="upset_CDR3s_barcodes7_12.png")
     args = p.parse_args()
 
     UpSet.plot_matrix = _plot_matrix
@@ -134,7 +137,7 @@ def main() -> None:
 
     samples = load_samples(args.samples_csv)
     labels = dict(zip(samples["barcode"], samples["sample_label"]))
-    presence = pd.read_csv(args.cdr3_csv)[BARCODE_COLS] > 0
+    presence = pd.read_csv(args.cdr3_csv)[args.barcodes] > 0
     presence = presence[presence.any(axis=1)].rename(columns=labels)
 
     upset = UpSet(
@@ -178,7 +181,7 @@ def main() -> None:
     axes["totals"].spines["top"].set_visible(False)
     axes["totals"].spines["right"].set_visible(False)
 
-    fig.suptitle("Shared scFv CDR3 pairs across barcodes 07-12", fontsize=16, weight="bold", y=0.98)
+    fig.suptitle(args.title, fontsize=16, weight="bold", y=0.98)
     fig.text(
         0.5,
         0.945,
@@ -190,7 +193,7 @@ def main() -> None:
     )
     fig.subplots_adjust(left=0.08, right=0.98, top=0.90, bottom=0.08)
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    fig.savefig(args.out_dir / "upset_CDR3s_barcodes7_12.png", dpi=600, bbox_inches="tight")
+    fig.savefig(args.out_dir / args.out_name, dpi=600, bbox_inches="tight")
 
 
 if __name__ == "__main__":
