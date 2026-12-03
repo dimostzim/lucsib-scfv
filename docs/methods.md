@@ -27,6 +27,19 @@ which are chimeric. Filtlong keeps reads of at least 1,000 bases (`--min_length 
 bases by quality (`--keep_percent 90`). NanoPlot summarises the reads after each of the three stages, and MultiQC
 combines the 30 summaries into one report.
 
+## Dog germline references
+
+The V, D and J germline databases, the IgBLAST region file (`dog.ndm.imgt`, framework and CDR coordinates of each
+V gene) and `dog_gl.aux` come from Mikolaj Kocikowski's `covid-scfv-publication` repository (pinned commit). The
+region file follows IMGT's gapped germline alignment, which is shifted for all 122 dog lambda V genes: their second
+conserved cysteine sits three positions after IMGT position 104, so light-chain CDR1 ends two residues early and
+light-chain CDR3 starts three residues early (with the conserved `YYC`). Step 00 therefore recomputes the coordinates
+of the lambda V genes from the IMGT numbering that AntPack (in the seq2scfv image) gives each germline translation
+(FR1 1-26, CDR1 27-38, FR2 39-55, CDR2 56-65, FR3 66-104); stop codons of pseudogenes are numbered as unknown
+residues. The heavy and kappa V genes are aligned correctly and keep their coordinates (AntPack gives the same
+coordinates for all 61 kappa genes and for 53 of the 54 heavy genes; the exception is a heavy pseudogene with a
+frameshift).
+
 ## Step 02: read orientation
 
 Reads are converted from FASTQ to FASTA. To orient them, IgBLAST 1.20.0 is run on every read against the dog

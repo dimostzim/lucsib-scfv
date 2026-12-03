@@ -69,6 +69,12 @@ mkdir -p "${OUT_DIR}/databases" "${OUT_DIR}/optional_file" "${OUT_DIR}/internal_
 cp -a "${SRC}/databases/dog" "${OUT_DIR}/databases/"
 cp -a "${SRC}/optional_file/dog_gl.aux" "${OUT_DIR}/optional_file/"
 cp -a "${SRC}/internal_data/dog" "${OUT_DIR}/internal_data/"
+# IMGT's alignment of the dog lambda V genes is shifted; recompute their region coordinates with AntPack
+docker run --rm --user "$(id -u):$(id -g)" \
+  -v "${REPO_DIR}/steps/00_download:/scripts:ro" \
+  -v "${OUT_DIR}/internal_data/dog:/dog" \
+  "${SEQ2SCFV_IMAGE}" python /scripts/correct_v_regions.py \
+  --region-file /dog/dog.ndm.imgt --germlines /dog/V_all.fasta --out /dog/dog.ndm.imgt
 
 echo "[4/4] Conda environments"
 for env in r python; do

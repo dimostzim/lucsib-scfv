@@ -51,7 +51,8 @@ of the run. `docs/results.md` describes every file and is copied into the result
 `run_all.sh` runs the steps in order. Each step writes to its own folder in the work folder.
 
 - **00 Inputs and tools.** Gets the input files, downloads seq2scfv and the dog germline references at fixed
-  versions, and installs the software (two Docker images and two conda environments).
+  versions, corrects the light-chain (lambda) region coordinates of the germline references, and installs the
+  software (two Docker images and two conda environments).
 - **01 Read QC.** Removes malformed reads, trims the sequencing adapters, discards chimeric reads (reads with an
   adapter in the middle, which come from two molecules joined together), and keeps reads of at least 1,000 bases and
   the best 90% by quality (seqkit, Porechop and Filtlong, with NanoPlot and MultiQC reports).
