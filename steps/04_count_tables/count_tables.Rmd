@@ -51,8 +51,19 @@ df <- read.table(
   fill = TRUE,
   header = TRUE,
   sep = "\t",
-  row.names = NULL
+  row.names = NULL,
+  check.names = FALSE  # keep sample names identical to focus_libs.txt
 )
+
+# pandas exports an unnamed index. Keep R's usual X label without renaming samples.
+if (names(df)[1] == "") {
+  names(df)[1] <- tail(make.unique(c(names(df)[-1], "X")), 1)
+}
+
+missing_samples <- setdiff(sample_cols, names(df))
+if (length(missing_samples)) {
+  stop("Missing sample columns in the annotation table: ", paste(missing_samples, collapse = ", "))
+}
 
 ```
 
